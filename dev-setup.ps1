@@ -1,6 +1,4 @@
 # BOI Fund Management - Local Development Setup
-# Run: .\dev-setup.ps1
-
 param(
     [string]$Action = "start",
     [string]$Service = "all"
@@ -13,27 +11,29 @@ $isoPath = "$repoRoot\apps\services\iso-processor"
 $aadhaarPath = "$repoRoot\apps\services\aadhaar-service"
 
 function Start-Frontend {
-    Write-Host "🚀 Starting Frontend (Port 4200)..." -ForegroundColor Green
+    Write-Host "Starting Frontend (Port 4200)..." -ForegroundColor Green
     Start-Process powershell -ArgumentList "-NoExit -Command cd '$frontendPath'; ng serve"
 }
 
 function Start-Backend {
-    Write-Host "🚀 Starting Backend (Port 7160)..." -ForegroundColor Green
-    Start-Process powershell -ArgumentList "-NoExit -Command cd '$backendPath'; `$env:ConnectionStrings__FundManagementDB='Server=TECHSAPPHIRE;Database=FundManagementDB;User Id=sa;Password=abhi2307;TrustServerCertificate=True;'; dotnet run"
+    Write-Host "Starting Backend (Port 7160)..." -ForegroundColor Green
+    $env:ConnectionStrings__FundManagementDB='Server=TECHSAPPHIRE;Database=FundManagementDB;User Id=sa;Password=abhi2307;TrustServerCertificate=True;'
+    $env:Jwt__Secret='Your_Secret_Key_Here_is_very_secret_application_key_12345'
+    Start-Process powershell -ArgumentList "-NoExit -Command cd '$backendPath'; dotnet run"
 }
 
 function Start-IsoProcessor {
-    Write-Host "🚀 Starting ISO Processor (Port 5000)..." -ForegroundColor Green
+    Write-Host "Starting ISO Processor (Port 5000)..." -ForegroundColor Green
     Start-Process powershell -ArgumentList "-NoExit -Command cd '$isoPath'; dotnet run"
 }
 
 function Start-AadhaarService {
-    Write-Host "🚀 Starting Aadhaar Service (Port 5001)..." -ForegroundColor Green
+    Write-Host "Starting Aadhaar Service (Port 5001)..." -ForegroundColor Green
     Start-Process powershell -ArgumentList "-NoExit -Command cd '$aadhaarPath'; dotnet run"
 }
 
 function Start-All {
-    Write-Host "🎯 Starting All Services..." -ForegroundColor Cyan
+    Write-Host "Starting All Services..." -ForegroundColor Cyan
     Write-Host ""
     Start-Frontend
     Start-Sleep -Seconds 2
@@ -44,7 +44,7 @@ function Start-All {
     Start-AadhaarService
 
     Write-Host ""
-    Write-Host "✅ All services started!" -ForegroundColor Green
+    Write-Host "All services started!" -ForegroundColor Green
     Write-Host ""
     Write-Host "Available at:" -ForegroundColor Yellow
     Write-Host "  Frontend:        http://localhost:4200" -ForegroundColor Cyan
@@ -53,29 +53,26 @@ function Start-All {
     Write-Host "  ISO Processor:   http://localhost:5000" -ForegroundColor Cyan
     Write-Host "  Aadhaar Service: http://localhost:5001" -ForegroundColor Cyan
     Write-Host ""
-    Write-Host "📚 Documentation:" -ForegroundColor Yellow
-    Write-Host "  - README.md" -ForegroundColor Cyan
-    Write-Host "  - CONSOLIDATION_GUIDE.md" -ForegroundColor Cyan
 }
 
 function Start-Docker {
-    Write-Host "🐳 Starting services with Docker..." -ForegroundColor Cyan
+    Write-Host "Starting services with Docker..." -ForegroundColor Cyan
     Set-Location $repoRoot
     docker-compose up -d
-    Write-Host "✅ Docker services started!" -ForegroundColor Green
+    Write-Host "Docker services started!" -ForegroundColor Green
     Write-Host ""
     Write-Host "View logs: docker-compose logs -f" -ForegroundColor Yellow
 }
 
 function Stop-Docker {
-    Write-Host "🛑 Stopping Docker services..." -ForegroundColor Red
+    Write-Host "Stopping Docker services..." -ForegroundColor Red
     Set-Location $repoRoot
     docker-compose down
-    Write-Host "✅ Docker services stopped!" -ForegroundColor Green
+    Write-Host "Docker services stopped!" -ForegroundColor Green
 }
 
 function Show-Status {
-    Write-Host "📊 Service Status:" -ForegroundColor Cyan
+    Write-Host "Service Status:" -ForegroundColor Cyan
     Write-Host ""
 
     $ports = @{
@@ -88,15 +85,14 @@ function Show-Status {
     foreach ($service in $ports.GetEnumerator()) {
         try {
             $response = Invoke-WebRequest -Uri $service.Value -UseBasicParsing -TimeoutSec 2 -ErrorAction SilentlyContinue
-            Write-Host "✅ $($service.Key)" -ForegroundColor Green
+            Write-Host "OK $($service.Key)" -ForegroundColor Green
         }
         catch {
-            Write-Host "❌ $($service.Key)" -ForegroundColor Red
+            Write-Host "DOWN $($service.Key)" -ForegroundColor Red
         }
     }
 }
 
-# Main script
 Write-Host "=====================================" -ForegroundColor Cyan
 Write-Host "BOI Fund Management - Dev Setup" -ForegroundColor Cyan
 Write-Host "=====================================" -ForegroundColor Cyan
@@ -128,7 +124,7 @@ switch ($Action.ToLower()) {
             Stop-Docker
         }
         else {
-            Write-Host "⚠️ Use Ctrl+C to stop local services" -ForegroundColor Yellow
+            Write-Host "Use Ctrl+C to stop local services" -ForegroundColor Yellow
         }
     }
     "status" {
@@ -158,8 +154,8 @@ switch ($Action.ToLower()) {
         Write-Host "  .\dev-setup.ps1 stop docker          # Stop Docker services" -ForegroundColor Gray
     }
     default {
-        Write-Host "❌ Unknown action: $Action" -ForegroundColor Red
-        Write-Host "Use 'help' for usage information" -ForegroundColor Yellow
+        Write-Host "Unknown action: $Action" -ForegroundColor Red
+        Write-Host "Use help for usage information" -ForegroundColor Yellow
         Write-Host ""
         Write-Host "Examples:" -ForegroundColor Cyan
         Write-Host "  .\dev-setup.ps1 help" -ForegroundColor Gray
