@@ -75,8 +75,11 @@ namespace FundManagementAPI.Models
         [Column("bank_account_number")]
         public string? bank_account_number { get; set; } // ✅ CHANGE
 
+        [Column("account_category")]
+        public string? account_category { get; set; } // ✅ CHANGE - renamed from account_type
+
         [Column("account_type")]
-        public string? account_type { get; set; } // ✅ CHANGE
+        public string? account_type { get; set; } // ✅ NEW - for Savings/Current values
 
         [Column("ifsc_code")]
         public string? ifsc_code { get; set; } // ✅ CHANGE

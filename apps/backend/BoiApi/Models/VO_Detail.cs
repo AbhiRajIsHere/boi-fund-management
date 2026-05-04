@@ -42,7 +42,9 @@ namespace FundManagementAPI.Models
 
         [Column("vo_code")] public long? vo_code { get; set; } // ⬅️
 
-        [Column("account_type")] public string? account_type { get; set; } // ⬅️
+        [Column("account_category")] public string? account_category { get; set; } // ⬅️ CHANGED from account_type
+
+        [Column("account_type")] public string? account_type { get; set; } // ⬅️ NEW - for Savings/Current values
 
         [Column("branch_name")] public string? branch_name { get; set; } // ⬅️
 

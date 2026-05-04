@@ -76,6 +76,7 @@ type Option = { label: string; value: number };
             'vo_name','address_line1','address_line2','pincode',
             'contact_person_name','contact_number','email',
             'bank_name','bank_account_number','ifsc_code',
+            'account_category','account_type',
             'activation_status','clf_name'
           ]"
           responsiveLayout="scroll">
@@ -112,6 +113,12 @@ type Option = { label: string; value: number };
               <th><div class="flex justify-between items-center">IFSC
                 <p-columnFilter type="text" field="ifsc_code" display="menu" placeholder="Search"></p-columnFilter>
               </div></th>
+              <th><div class="flex justify-between items-center">Account Category
+                <p-columnFilter type="text" field="account_category" display="menu" placeholder="Search"></p-columnFilter>
+              </div></th>
+              <th><div class="flex justify-between items-center">Account Type
+                <p-columnFilter type="text" field="account_type" display="menu" placeholder="Search"></p-columnFilter>
+              </div></th>
               <th><div class="flex justify-between items-center">Status
                 <p-columnFilter type="text" field="activation_status" display="menu" placeholder="Search"></p-columnFilter>
               </div></th>
@@ -142,6 +149,8 @@ type Option = { label: string; value: number };
               <td>{{ vo.bank_name }}</td>
               <td>{{ vo.bank_account_number }}</td>
               <td>{{ vo.ifsc_code }}</td>
+              <td>{{ vo.account_category }}</td>
+              <td>{{ vo.account_type }}</td>
               <td>
                 <p-tag [value]="vo.activation_status"
                        [severity]="vo.activation_status === 'Active' ? 'success' : 'warn'">
@@ -256,6 +265,14 @@ type Option = { label: string; value: number };
             <label for="ifscCode">IFSC Code</label>
             <input pInputText id="ifscCode" [(ngModel)]="vo.ifscCode" class="w-full" placeholder="Enter IFSC Code" required />
           </div>
+          <div class="flex flex-col gap-2">
+            <label for="accountCategory">Account Category</label>
+            <p-dropdown id="accountCategory" [options]="accountCategoryOptions" optionLabel="name" optionValue="id" [(ngModel)]="vo.accountCategory" class="w-full" placeholder="Select Account Category"></p-dropdown>
+          </div>
+          <div class="flex flex-col gap-2">
+            <label for="voAccountType">Account Type</label>
+            <p-dropdown id="voAccountType" [options]="accountTypeOptions" [(ngModel)]="vo.accountType" class="w-full" placeholder="Select Account Type"></p-dropdown>
+          </div>
         </div>
 
         <div class="flex justify-end mt-4">
@@ -287,13 +304,21 @@ export class AddVoComponent implements OnInit {
     activationStatus: null,
     underClf: null,
     vo_code: '',
-    account_type: '',
+    account_category: null,
+    account_type: null,
     branch_name: ''
   };
 
   activationStatusOptions = [
     { label: 'Active', value: 'Active' },
     { label: 'Inactive', value: 'Inactive' }
+  ];
+
+  accountCategoryOptions: any[] = [];
+
+  accountTypeOptions = [
+    { label: 'Savings', value: 'Savings' },
+    { label: 'Current', value: 'Current' }
   ];
 
   clfOptions: Option[] = [];
@@ -310,6 +335,7 @@ export class AddVoComponent implements OnInit {
   constructor(private http: HttpClient, private messageService: MessageService) {}
 
   async ngOnInit(): Promise<void> {
+    await this.loadAccountCategories();
     await this.loadClfOptions();
     await this.loadStates();
     await this.loadVoList(); // fetch all pages
@@ -391,6 +417,8 @@ loadVoList(): void {
           bank_name: v.bank_name,
           bank_account_number: v.bank_account_number,
           ifsc_code: v.ifsc_code,
+          account_category: v.account_category,
+          account_type: v.account_type,
           activation_status: v.activation_status,
           clf_id: v.clf_id
         }));
@@ -456,6 +484,18 @@ loadVoList(): void {
     });
   }
 
+  /** ---------- Account Categories ---------- */
+  private async loadAccountCategories(): Promise<void> {
+    try {
+      const res = await lastValueFrom(this.http.get<any>(`${this.apiUrl}/AccountCategories`));
+      const arr = this.extractItems(res);
+      this.accountCategoryOptions = arr;
+    } catch (error) {
+      console.error('Error loading account categories:', error);
+      this.accountCategoryOptions = [];
+    }
+  }
+
   /** ---------- CLF options (searchable dropdown) ---------- */
   private async loadClfOptions(): Promise<void> {
     try {
@@ -502,6 +542,8 @@ loadVoList(): void {
       bank_name: this.vo.bankName,
       bank_account_number: this.vo.bankAccountNumber,
       ifsc_code: this.vo.ifscCode,
+      account_category: this.vo.accountCategory || null,
+      account_type: this.vo.accountType || null,
       activation_status: this.vo.activationStatus,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -568,6 +610,7 @@ loadVoList(): void {
       activationStatus: null,
       underClf: null,
       vo_code: null,
+      account_category: null,
       account_type: null,
       branch_name: null
     };

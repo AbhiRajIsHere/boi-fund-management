@@ -17,6 +17,7 @@ import { CheckTransactionComponent } from './empty/checkTransaction';
 import { ClfVoCreditsComponent } from './empty/clf-vo-credits.component';
 import { AadharVerificationComponent } from './empty/aadhar-verification.component';
 import { VoClfCreditsComponent } from './empty/vo-clf-credits.component';
+import { AccountCategoryMasterComponent } from './empty/accountCategoryMaster';
 
 
 
@@ -32,6 +33,7 @@ export default [
     { path: 'profile-management', component: ProfileManagementComponent, canActivate: [AuthGuard] },
     { path: 'add-clf', component: AddClfComponent, canActivate: [AuthGuard] },
     { path: 'add-clf-user', component: AddClfUserComponent, canActivate: [AuthGuard] },
+    { path: 'account-category-master', component: AccountCategoryMasterComponent, canActivate: [AuthGuard] },
     
     { path: 'maker-amountCollection', component: MakerAmountCollectionComponent, canActivate: [AuthGuard] },
     { path: 'checker-amountCollection', component: CheckerAmountCollectionComponent, canActivate: [AuthGuard] },

@@ -69,6 +69,7 @@ export class AppMenu {
       roleLabel = 'Admin';
       pages.push(
         { label: 'Profile Management', icon: 'pi pi-fw pi-user', routerLink: ['/pages/profile-management'] },
+        { label: 'Account Category', icon: 'pi pi-fw pi-list', routerLink: ['/pages/account-category-master'] },
         { label: 'Add CLF',            icon: 'pi pi-fw pi-user', routerLink: ['/pages/add-clf'] },
         { label: 'Add CLF User',       icon: 'pi pi-fw pi-user', routerLink: ['/pages/add-clf-user'] },
         { label: 'Add VO',             icon: 'pi pi-fw pi-user', routerLink: ['/pages/add-vo'] },

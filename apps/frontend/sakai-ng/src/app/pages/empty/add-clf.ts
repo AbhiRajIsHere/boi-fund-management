@@ -81,7 +81,7 @@ interface DropdownOption {
   </div>
 
   <p-table #table [value]="clfs" [paginator]="true" [rows]="5" responsiveLayout="scroll"
-           [showGridlines]="true" [globalFilterFields]="['clf_name', 'clf_code', 'contact_person_name', 'bank_name', 'branch_name', 'bank_account_number', 'account_type', 'activation_status']">
+           [showGridlines]="true" [globalFilterFields]="['clf_name', 'clf_code', 'contact_person_name', 'bank_name', 'branch_name', 'bank_account_number', 'account_category', 'account_type', 'activation_status']">
 
     <ng-template pTemplate="header">
       <tr>
@@ -142,8 +142,14 @@ interface DropdownOption {
         </th>
          <th>
             <div class="flex justify-between items-center">
-              Acc Type
-              <p-columnFilter field="account_type" display="menu" placeholder="Search Type"></p-columnFilter>
+              Account Category
+              <p-columnFilter field="account_category" display="menu" placeholder="Search Category"></p-columnFilter>
+            </div>
+          </th>
+        <th>
+          <div class="flex justify-between items-center">
+            Account Type
+            <p-columnFilter field="account_type" display="menu" placeholder="Search Type"></p-columnFilter>
             </div>
           </th>
         <th>
@@ -169,7 +175,8 @@ interface DropdownOption {
           <td>{{ clf.branch_name }}</td> <!-- ADDED -->
           <td>{{ clf.bank_account_number }}</td>
           <td>{{ clf.ifsc_code }}</td>
-          <td>{{ clf.account_type }}</td> <!-- ADDED -->
+          <td>{{ clf.account_category }}</td> <!-- CHANGED from account_type -->
+          <td>{{ clf.account_type }}</td> <!-- NEW -->
           <td>
           <p-tag [value]="clf.activation_status" [severity]="clf.activation_status === 'Active' ? 'success' : 'warn'"></p-tag>
         </td>
@@ -328,11 +335,17 @@ interface DropdownOption {
       <input pInputText id="bankAccountNumber" [(ngModel)]="clf.bankAccountNumber" class="w-full" required />
     </div>
     
+    <!-- Account Category -->
+      <div class="flex flex-col gap-2">
+        <label for="accountCategory">Account Category</label>
+        <p-dropdown id="accountCategory" [options]="accountCategoryOptions" optionLabel="name" optionValue="id" [(ngModel)]="clf.accountCategory" class="w-full" placeholder="Select Account Category"></p-dropdown>
+      </div>
+
     <!-- Account Type -->
       <div class="flex flex-col gap-2">
         <label for="accountType">Account Type</label>
-        <p-dropdown id="accountType" [options]="accountTypeOptions" [(ngModel)]="clf.accountType" class="w-full" placeholder="Select Account Type" required></p-dropdown>
-      </div> 
+        <p-dropdown id="accountType" [options]="accountTypeOptions" [(ngModel)]="clf.accountType" class="w-full" placeholder="Select Account Type"></p-dropdown>
+      </div>
 
     <!-- IFSC Code -->
     <div class="flex flex-col gap-2">
@@ -358,12 +371,14 @@ export class AddClfComponent implements OnInit {
 
     activeTab: string = '0';
 
+    accountCategoryOptions: any[] = [];
+
     accountTypeOptions = [
         { label: 'Savings', value: 'Savings' },
         { label: 'Current', value: 'Current' }
     ];
 
-    
+
 
      states: DropdownOption[] = [];
     cities: DropdownOption[] = [];
@@ -373,6 +388,7 @@ export class AddClfComponent implements OnInit {
     isEditing: boolean = false;
 
     ngOnInit(): void {
+      this.loadAccountCategories();
       this.loadStates();
         this.loadClfDetails();
         this.resetForm(); // Initialize form with default values including fixed bank name
@@ -390,10 +406,31 @@ export class AddClfComponent implements OnInit {
         bankName: 'Bank Of India', // Fixed value
         branchName: '',
         bankAccountNumber: '',
-        accountType: null,
+        accountCategory: null, // NEW - renamed from accountType
+        accountType: null, // NEW - for Savings/Current
         ifscCode: '',
         // activationStatus is removed from the form model
     };
+
+     loadAccountCategories(): void {
+    console.log("Starting to load Account Categories...");
+
+    this.http.get<any>(`${this.apiUrl}/AccountCategories`).subscribe({
+        next: (data) => {
+            console.log("Received RAW data for Account Categories:", data);
+
+            const categoriesArray = data?.$values || [];
+
+            if (Array.isArray(categoriesArray)) {
+                this.accountCategoryOptions = categoriesArray;
+                console.log("Successfully loaded Account Categories:", this.accountCategoryOptions);
+            } else {
+                console.error("Error: The '$values' property for Account Categories was not an array!", data);
+            }
+        },
+        error: (err) => this.handleError('Failed to load account categories.', err)
+    });
+}
 
      loadStates(): void {
     console.log("Starting to load States...");
@@ -560,6 +597,7 @@ private asArray<T = any>(res: any): T[] {
             bank_name: this.clf.bankName,
             branch_name: this.clf.branchName,
             bank_account_number: this.clf.bankAccountNumber,
+            account_category: this.clf.accountCategory,
             account_type: this.clf.accountType,
             ifsc_code: this.clf.ifscCode,
             activation_status: 'Active', // Default to 'Active' as per requirement
@@ -698,6 +736,7 @@ private asArray<T = any>(res: any): T[] {
             bankName: 'Bank Of India', // Fixed value
             branchName: '',
             bankAccountNumber: '',
+            accountCategory: null,
             accountType: null,
             ifscCode: '',
             // activationStatus is implicitly 'Active' for new records

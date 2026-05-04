@@ -40,6 +40,9 @@ namespace FundManagementAPI.Data
         // ➕ NEW: IMPS P2A logs (required by credits aggregation)
         public DbSet<ImpsP2aLog> ImpsP2aLogs { get; set; }
 
+        // ➕ NEW: Account Categories master
+        public DbSet<AccountCategory> AccountCategories { get; set; }
+
         // States & Cities
         public DbSet<State> States { get; set; }
         public DbSet<City> Cities { get; set; }
@@ -63,6 +66,12 @@ namespace FundManagementAPI.Data
                 .WithOne(c => c.State)
                 .HasForeignKey(c => c.state_id)
                 .IsRequired();
+
+            // ➕ NEW: Seed initial Account Categories
+            modelBuilder.Entity<AccountCategory>().HasData(
+                new AccountCategory { id = 1, name = "CLF", is_active = true, created_at = DateTime.UtcNow, updated_at = DateTime.UtcNow, is_deleted = false },
+                new AccountCategory { id = 2, name = "CLF Default", is_active = true, created_at = DateTime.UtcNow, updated_at = DateTime.UtcNow, is_deleted = false }
+            );
 
             base.OnModelCreating(modelBuilder);
         }
