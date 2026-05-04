@@ -1,0 +1,117 @@
+version: '3.8'
+
+services:
+  # SQL Server Database
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: boi-sqlserver
+    environment:
+      SA_PASSWORD: abhi2307
+      ACCEPT_EULA: Y
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P abhi2307 -Q 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # BoiApi Backend Service
+  boiapi:
+    build:
+      context: ./apps/backend/BoiApi
+      dockerfile: Dockerfile
+    container_name: boi-backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:7160
+      ConnectionStrings__FundManagementDB: "Server=sqlserver;Database=FundManagementDB;User Id=sa;Password=abhi2307;TrustServerCertificate=True;"
+      Jwt__Secret: "Your_Secret_Key_Here_is_very_secret_application_key_12345"
+      Jwt__Issuer: "https://api.local"
+      Jwt__Audience: "http://localhost:4200"
+    ports:
+      - "7160:7160"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    volumes:
+      - ./apps/backend/BoiApi:/app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7160/swagger"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ISO Processor Service
+  iso-processor:
+    build:
+      context: ./apps/services/iso-processor
+      dockerfile: Dockerfile
+    container_name: boi-iso-processor
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:5000
+      IsoClient__IpAddress: "172.1.112.136"
+      IsoClient__Port: 3055
+      IsoClient__TimeoutSeconds: 30
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./apps/services/iso-processor:/app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/swagger"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Aadhaar Authentication Service
+  aadhaar-service:
+    build:
+      context: ./apps/services/aadhaar-service
+      dockerfile: Dockerfile
+    container_name: boi-aadhaar-service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:5001
+      Aadhaar__ApiVersion: "2.5"
+      Aadhaar__PidVersion: "2.0"
+      Aadhaar__IsStaging: "true"
+      Aadhaar__AuaCode: "SANDBOX_AUA_CODE"
+      Aadhaar__SubAuaCode: "SANDBOX_SUBAUA_CODE"
+      Aadhaar__LicenseKey: "SANDBOX_LICENSE_KEY"
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./apps/services/aadhaar-service:/app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/swagger"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Frontend - Angular
+  frontend:
+    build:
+      context: ./apps/frontend/sakai-ng
+      dockerfile: Dockerfile
+    container_name: boi-frontend
+    environment:
+      API_URL: http://localhost:7160/api
+      NODE_ENV: development
+    ports:
+      - "4200:4200"
+    depends_on:
+      boiapi:
+        condition: service_healthy
+    volumes:
+      - ./apps/frontend/sakai-ng:/app
+      - /app/node_modules
+
+volumes:
+  sqlserver_data:
+
+networks:
+  default:
+    name: boi-network

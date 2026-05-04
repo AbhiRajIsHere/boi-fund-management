@@ -1,0 +1,24 @@
+{
+  "FinancialHost": {
+    "IpAddress": "172.1.112.136",
+    "Port": 3055,
+    "TimeoutSeconds": 30
+  },
+  "IsoMessageDefaults": {
+    "MessageId": "1200",
+    "PrimaryAccountNumber": "0000000000000000000",
+    "Bitmap": "70308101000080000000000004000028",
+    "ProcessingCode": "930000",
+    "TransactionAmount": "0000000000000000",
+    "FunctionCode": "200",
+    "AcquiringInstCode": "013",
+    "CurrencyCode": "INR",
+    "DebitAcctBankId": "013",
+    "DebitAcctSolId": "01220",
+    "DccId": "PBP",
+    "FreeField1": "202309062023090600000000000000.00000000000000.00                                20DB"
+  },
+  "TransactionSettings": {
+    "ExpectedResponseLength": 353
+  }
+}

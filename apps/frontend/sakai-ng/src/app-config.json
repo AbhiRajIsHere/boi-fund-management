@@ -1,0 +1,6 @@
+{
+  "apiUrl": "https://localhost:7160/api",
+  "useStaticToken": true,
+  "staticToken": "b43c9d4c-3b0a-4a3f-9d61-7d3a6c8a7251-EXTRA-CHARS-TO-MAKE-IT-bigg",
+  "iframeModeOnly": true
+}
