@@ -68,9 +68,10 @@ namespace FundManagementAPI.Data
                 .IsRequired();
 
             // ➕ NEW: Seed initial Account Categories
+            var seedDate = new DateTime(2026, 5, 4, 15, 0, 0, DateTimeKind.Utc);
             modelBuilder.Entity<AccountCategory>().HasData(
-                new AccountCategory { id = 1, name = "CLF", is_active = true, created_at = DateTime.UtcNow, updated_at = DateTime.UtcNow, is_deleted = false },
-                new AccountCategory { id = 2, name = "CLF Default", is_active = true, created_at = DateTime.UtcNow, updated_at = DateTime.UtcNow, is_deleted = false }
+                new AccountCategory { id = 1, name = "CLF", is_active = true, created_at = seedDate, updated_at = seedDate, is_deleted = false },
+                new AccountCategory { id = 2, name = "CLF Default", is_active = true, created_at = seedDate, updated_at = seedDate, is_deleted = false }
             );
 
             base.OnModelCreating(modelBuilder);
