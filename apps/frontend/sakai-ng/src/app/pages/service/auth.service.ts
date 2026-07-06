@@ -16,7 +16,7 @@ export class AuthService {
   constructor(private http: HttpClient, private router: Router) {}
 
   login(email: string, password: string): Observable<any> {
-    const body = { email, password };
+    const body = { email: email.trim(), password };
     // 3. Use the new configurable URL for the login request
     return this.http.post<any>(this.tokenApiUrl, body);
   }

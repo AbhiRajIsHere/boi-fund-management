@@ -170,7 +170,8 @@ builder.Services.AddCors(opts =>
 {
     opts.AddPolicy("ApiCors", p =>
         p.WithOrigins(
-             "http://localhost:4200",   // Angular dev
+             "http://localhost:4200",   // Angular dev (old port)
+             "http://localhost:4201",   // Angular dev (current port)
              "http://localhost:82",     // if you still use this
              "http://10.92.215.100:82"  // hosted Angular
           )

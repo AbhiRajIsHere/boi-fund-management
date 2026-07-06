@@ -1,11 +1,11 @@
 {
-  "apiUrl": "http://localhost:7160/api",
-  "apiBaseUrl": "http://localhost:7160/api/aadhaar",
+  "apiUrl": "http://localhost:5030/api",
+  "apiBaseUrl": "http://localhost:5030/api/aadhaar",
   "impsApiBaseUrl": "https://localhost:7042/api/Imps",
   "smsApiBaseUrl": "https://IP:PORT/axiomdbrec/pushlistener",
   "impsHmacKey": "SGVsbG9Xb3JsZDEyMzQ1NkhlbGxvV29ybGQxMjM0NTY=",
   "useStaticToken": true,
   "staticToken": "b43c9d4c-3b0a-4a3f-9d61-7d3a6c8a7251-EXTRA-CHARS-TO-MAKE-IT-bigg",
-  "isoApiUrl": "http://localhost:7160/api",
+  "isoApiUrl": "http://localhost:5030/api",
   "iframeModeOnly": false
 }
